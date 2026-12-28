@@ -65,6 +65,10 @@ transfer.it link:
 - The files of a transfer cannot be picked one by one: you get the whole archive.
 - The plugin relies on the API of the transfer.it web page, which is not documented and
   may change without notice.
+- A download takes about 90 seconds to start. Download Station first probes the link
+  with a HEAD request, which transfer.it never answers, and only calls the plugin after
+  three timeouts. To skip the wait, add `/x.zip` after the identifier, whatever the
+  transfer contains: `https://transfer.it/t/XXXXXXXXXXXX/x.zip`.
 - MEGA's terms of service apply to what you download.
 
 This project is not affiliated with MEGA or Synology.
