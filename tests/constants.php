@@ -11,5 +11,3 @@ define('DOWNLOAD_URL', 'downloadurl');
 define('DOWNLOAD_FILENAME', 'filename');
 define('DOWNLOAD_ISPARALLELDOWNLOAD', 'isparalleldownload');
 define('DOWNLOAD_ERROR', 'error');
-define('DOWNLOAD_LIST_NAME', 'list_name');
-define('DOWNLOAD_LIST_FILES', 'list_files');

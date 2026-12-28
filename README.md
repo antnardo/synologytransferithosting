@@ -42,17 +42,14 @@ https://transfer.it/t/XXXXXXXXXXXX
 
 A plain link takes about 90 seconds to start: Download Station first probes it with a
 HEAD request, which transfer.it never answers, and calls the plugin only after three
-timeouts. A plugin cannot turn this probe off, but there are two ways around it:
-
-- tick **Show dialog to select files for download** when you add the link: the plugin
-  then hands Download Station an address that answers at once;
-- or add `.dl` after the identifier yourself, whatever the transfer contains:
+timeouts. A plugin cannot turn this probe off. To skip the wait, add `.dl` after the
+identifier, whatever the transfer contains:
 
 ```text
 https://transfer.it/t/XXXXXXXXXXXX.dl
 ```
 
-A plain link waits again each time a paused task is resumed; these two do not.
+A plain link waits again each time a paused task is resumed.
 
 ### Protected transfers
 

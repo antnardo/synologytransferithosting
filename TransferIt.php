@@ -16,7 +16,9 @@
     three times with a 30-second timeout. transfer.it never answers HEAD on a
     page, so a plain link waits about 90 seconds. It does answer, with a 404,
     when the path ends like a file name, and Download Station then goes on. Hence
-    the ".dl" suffix, accepted in links and added by GetFileList.
+    the ".dl" suffix, accepted in links. GetFileList could hand over such a link
+    by itself, but Download Station 4.1.2 only asks its built-in plugins for a
+    list: GetSupportTaskListHost, in host.php, never gets to the installed ones.
 
     The version lives in INFO only. Syntax is kept compatible with PHP 7.
 */
@@ -65,26 +67,6 @@ class TransferItHosting {
             // 310 GB task fell from 45% to 13% when resumed after a pause. One
             // connection was about as fast.
             DOWNLOAD_ISPARALLELDOWNLOAD => false,
-        );
-    }
-
-    // Called when the user asks to see the content before downloading. The task
-    // is then created with the address given here, which is the fast one. On
-    // failure, false makes Download Station create an ordinary task, and
-    // GetDownloadInfo reports the error.
-    public function GetFileList() {
-        $target = $this->resolve();
-        if (!is_array($target)) {
-            return false;
-        }
-        $link = $this->parseLink($this->url);
-        $url  = 'https://transfer.it/t/' . $link['id'] . '.dl';
-        if ($link['password'] !== '') {
-            $url .= '?pw=' . rawurlencode($link['password']);
-        }
-        return array(
-            DOWNLOAD_LIST_NAME  => $target['name'],
-            DOWNLOAD_LIST_FILES => array(array(DOWNLOAD_URL => $url, DOWNLOAD_FILENAME => $target['name'])),
         );
     }
 

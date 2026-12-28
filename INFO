@@ -4,7 +4,6 @@
 "displayname": "Transfer.it",
 "version": "1.1.1",
 "authentication": "no",
-"supporttasklist": "yes",
 "module": "TransferIt.php",
 "class": "TransferItHosting",
 "description": "Public transfers need no setup. For a protected transfer, add ?pw=PASSWORD to the link."
