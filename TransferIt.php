@@ -12,6 +12,12 @@
     Station sends none, and would save that page in place of the file. The API
     call is the page's own second route and has no such condition.
 
+    Before it calls a plugin, Download Station sends a HEAD request to the link,
+    three times with a 30-second timeout. transfer.it never answers HEAD on a
+    page, so a plain link waits about 90 seconds. It does answer, with a 404,
+    when the path ends like a file name, and Download Station then goes on. Hence
+    the ".dl" suffix, accepted in links and added by GetFileList.
+
     The version lives in INFO only. Syntax is kept compatible with PHP 7.
 */
 
@@ -37,43 +43,13 @@ class TransferItHosting {
     // -------------------------------------------------------------------------
 
     public function GetDownloadInfo() {
-        $link = $this->parseLink($this->url);
-        if ($link === null) {
-            return $this->error(ERR_BROKEN_LINK);
+        $target = $this->resolve();
+        if (!is_array($target)) {
+            return $this->error($target);
         }
 
-        // Sent without x=, this request answers even for a protected transfer
-        $info = $this->request(array('a' => 'xi', 'xh' => $link['id']), array());
-        if (!is_array($info)) {
-            return $this->error($this->translate($info));
-        }
-
-        $access = array('x' => $link['id']);
-        if (!empty($info['pw'])) {
-            if ($link['password'] === '') {
-                return $this->error(ERR_REQUIRED_ACCOUNT);
-            }
-            $access['pw'] = $this->passwordToken($link['id'], $link['password']);
-        }
-
-        $files = isset($info['size'][1]) ? (int) $info['size'][1] : 0;
-        if ($files < 1) {
-            return $this->error(ERR_FILE_NO_EXIST);
-        }
-        if ($files === 1) {
-            $target = $this->singleFile($access);
-            if (!is_array($target)) {
-                return $this->error($this->translate($target));
-            }
-        } elseif (empty($info['z'])) {
-            // The server is still preparing the archive
-            return $this->error(ERR_TRY_IT_LATER);
-        } else {
-            $title  = isset($info['t']) ? $this->decode($info['t']) : '';
-            $target = array('handle' => $info['z'], 'name' => ($title !== '' ? $title : $link['id']) . '.zip');
-        }
-
-        $node = $this->request(array('a' => 'g', 'n' => $target['handle'], 'pt' => 1, 'g' => 1, 'ssl' => 1), $access);
+        $command = array('a' => 'g', 'n' => $target['handle'], 'pt' => 1, 'g' => 1, 'ssl' => 1);
+        $node = $this->request($command, $target['access']);
         if (!is_array($node)) {
             return $this->error($this->translate($node));
         }
@@ -83,8 +59,28 @@ class TransferItHosting {
 
         return array(
             DOWNLOAD_URL                => $node['g'],
-            DOWNLOAD_FILENAME           => $this->safeName($target['name']),
+            DOWNLOAD_FILENAME           => $target['name'],
             DOWNLOAD_ISPARALLELDOWNLOAD => true,
+        );
+    }
+
+    // Called when the user asks to see the content before downloading. The task
+    // is then created with the address given here, which is the fast one. On
+    // failure, false makes Download Station create an ordinary task, and
+    // GetDownloadInfo reports the error.
+    public function GetFileList() {
+        $target = $this->resolve();
+        if (!is_array($target)) {
+            return false;
+        }
+        $link = $this->parseLink($this->url);
+        $url  = 'https://transfer.it/t/' . $link['id'] . '.dl';
+        if ($link['password'] !== '') {
+            $url .= '?pw=' . rawurlencode($link['password']);
+        }
+        return array(
+            DOWNLOAD_LIST_NAME  => $target['name'],
+            DOWNLOAD_LIST_FILES => array(array(DOWNLOAD_URL => $url, DOWNLOAD_FILENAME => $target['name'])),
         );
     }
 
@@ -96,8 +92,52 @@ class TransferItHosting {
     // Link and names
     // -------------------------------------------------------------------------
 
+    // What to download: handle, name and access parameters, or a Download
+    // Station error code
+    private function resolve() {
+        $link = $this->parseLink($this->url);
+        if ($link === null) {
+            return ERR_BROKEN_LINK;
+        }
+
+        // Sent without x=, this request answers even for a protected transfer
+        $info = $this->request(array('a' => 'xi', 'xh' => $link['id']), array());
+        if (!is_array($info)) {
+            return $this->translate($info);
+        }
+
+        $access = array('x' => $link['id']);
+        if (!empty($info['pw'])) {
+            if ($link['password'] === '') {
+                return ERR_REQUIRED_ACCOUNT;
+            }
+            $access['pw'] = $this->passwordToken($link['id'], $link['password']);
+        }
+
+        $files = isset($info['size'][1]) ? (int) $info['size'][1] : 0;
+        if ($files < 1) {
+            return ERR_FILE_NO_EXIST;
+        }
+        if ($files === 1) {
+            $target = $this->singleFile($access);
+            if (!is_array($target)) {
+                return $this->translate($target);
+            }
+        } elseif (empty($info['z'])) {
+            // The server is still preparing the archive
+            return ERR_TRY_IT_LATER;
+        } else {
+            $title  = isset($info['t']) ? $this->decode($info['t']) : '';
+            $target = array('handle' => $info['z'], 'name' => ($title !== '' ? $title : $link['id']) . '.zip');
+        }
+
+        $target['name']   = $this->safeName($target['name']);
+        $target['access'] = $access;
+        return $target;
+    }
+
     private function parseLink($url) {
-        if (!preg_match('#^https?://(?:www\.)?transfer\.it/t/([A-Za-z0-9_-]{12,})(?:[/?\#]|$)#', $url, $m)) {
+        if (!preg_match('#^https?://(?:www\.)?transfer\.it/t/([A-Za-z0-9_-]{12,})(?:[./?\#]|$)#', $url, $m)) {
             return null;
         }
         $query = array();

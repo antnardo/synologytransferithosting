@@ -75,6 +75,20 @@ $p = plugin('https://transfer.it/t/QVFJREJBVUdCd2dKQ2dzTURRNFBFQQ?pw=correct+hor
 $p->GetDownloadInfo();
 check('password token, recipient link', 'QysdL4U--EKOmoxwrD47FxPJvKK_c4qoEuO6FapdMdk', $p->calls[1]['query']['pw']);
 
+// Fast link, and the list that hands it to Download Station
+$p = plugin(LINK . '.dl', array('info_multiple', 'download'));
+check('fast link', success('Two files.zip'), $p->GetDownloadInfo());
+check('fast link: x', 'AAECAwQFBgcI', $p->calls[1]['query']['x']);
+$p = plugin(LINK, array('info_single', 'tree_single'));
+check('list', array(
+    'list_name'  => 'Été 1_2.txt',
+    'list_files' => array(array('downloadurl' => LINK . '.dl', 'filename' => 'Été 1_2.txt')),
+), $p->GetFileList());
+$p = plugin(LINK . '?pw=a%26b', array('info_protected'));
+$list = $p->GetFileList();
+check('list keeps the password', LINK . '.dl?pw=a%26b', $list['list_files'][0]['downloadurl']);
+check('list of a dead link', false, plugin(LINK, array('[-9]'))->GetFileList());
+
 // Errors
 $cases = array(
     'other site'         => array('https://example.org/t/AAECAwQFBgcI', array(), ERR_BROKEN_LINK),

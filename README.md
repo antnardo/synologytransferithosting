@@ -25,7 +25,7 @@ No account is needed.
 ## Installation
 
 1. In Download Station, open **Settings › File Hosting** and click **Add**.
-2. Choose `TransferIt(1.0.0).host`.
+2. Choose `TransferIt(1.1.0).host`.
 
 Transfer.it then appears in the list, enabled. To update the plugin, delete it from the
 list first: Download Station refuses a plugin whose name is already installed.
@@ -38,11 +38,29 @@ Paste the link as it is:
 https://transfer.it/t/XXXXXXXXXXXX
 ```
 
+### Starting at once
+
+A plain link takes about 90 seconds to start: Download Station first probes it with a
+HEAD request, which transfer.it never answers, and calls the plugin only after three
+timeouts. A plugin cannot turn this probe off, but there are two ways around it:
+
+- tick **Show dialog to select files for download** when you add the link: the plugin
+  then hands Download Station an address that answers at once;
+- or add `.dl` after the identifier yourself, whatever the transfer contains:
+
+```text
+https://transfer.it/t/XXXXXXXXXXXX.dl
+```
+
+### Protected transfers
+
 For a transfer protected by a password, add the password to the link:
 
 ```text
 https://transfer.it/t/XXXXXXXXXXXX?pw=PASSWORD
 ```
+
+Both can be combined: `https://transfer.it/t/XXXXXXXXXXXX.dl?pw=PASSWORD`.
 
 Write special characters in URL form, for example `%26` for `&`. The password is
 part of the link, so anyone who can see the task can read it. The plugin only sends transfer.it a key
@@ -65,10 +83,6 @@ transfer.it link:
 - The files of a transfer cannot be picked one by one: you get the whole archive.
 - The plugin relies on the API of the transfer.it web page, which is not documented and
   may change without notice.
-- A download takes about 90 seconds to start. Download Station first probes the link
-  with a HEAD request, which transfer.it never answers, and only calls the plugin after
-  three timeouts. To skip the wait, add `/x.zip` after the identifier, whatever the
-  transfer contains: `https://transfer.it/t/XXXXXXXXXXXX/x.zip`.
 - MEGA's terms of service apply to what you download.
 
 This project is not affiliated with MEGA or Synology.
