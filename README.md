@@ -25,7 +25,7 @@ No account is needed.
 ## Installation
 
 1. In Download Station, open **Settings › File Hosting** and click **Add**.
-2. Choose `TransferIt(1.1.0).host`.
+2. Choose `TransferIt(1.1.1).host`.
 
 Transfer.it then appears in the list, enabled. To update the plugin, delete it from the
 list first: Download Station refuses a plugin whose name is already installed.
@@ -51,6 +51,8 @@ timeouts. A plugin cannot turn this probe off, but there are two ways around it:
 ```text
 https://transfer.it/t/XXXXXXXXXXXX.dl
 ```
+
+A plain link waits again each time a paused task is resumed; these two do not.
 
 ### Protected transfers
 

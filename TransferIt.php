@@ -60,7 +60,11 @@ class TransferItHosting {
         return array(
             DOWNLOAD_URL                => $node['g'],
             DOWNLOAD_FILENAME           => $target['name'],
-            DOWNLOAD_ISPARALLELDOWNLOAD => true,
+            // In parallel, Download Station runs "lftp pget", which gives up on
+            // all the pieces but the first as soon as one of them fails: a
+            // 310 GB task fell from 45% to 13% when resumed after a pause. One
+            // connection was about as fast.
+            DOWNLOAD_ISPARALLELDOWNLOAD => false,
         );
     }
 

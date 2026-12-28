@@ -49,7 +49,7 @@ function success($name) {
     return array(
         'downloadurl'        => 'https://storage.example.org/dl/token',
         'filename'           => $name,
-        'isparalleldownload' => true,
+        'isparalleldownload' => false,
     );
 }
 
