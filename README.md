@@ -63,8 +63,8 @@ https://transfer.it/t/XXXXXXXXXXXX?pw=PASSWORD
 Both can be combined: `https://transfer.it/t/XXXXXXXXXXXX.dl?pw=PASSWORD`.
 
 Write special characters in URL form, for example `%26` for `&`. The password is
-part of the link, so anyone who can see the task can read it. The plugin only sends transfer.it a key
-derived from it, as the web page does.
+part of the link, so anyone who can see the task can read it. The plugin only sends
+transfer.it a key derived from it, as the web page does.
 
 ### When a task fails
 
