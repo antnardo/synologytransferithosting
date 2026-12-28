@@ -1,0 +1,12 @@
+[
+  {
+    "s": 4,
+    "at": "",
+    "msd": 1,
+    "g": "https://storage.example.org/dl/token",
+    "ip": [
+      "192.0.2.1"
+    ],
+    "fh": "AAAAAAAAAAA"
+  }
+]
